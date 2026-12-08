@@ -20,10 +20,23 @@ REVIEW_FIELDS = {
 
 def compose(fields: dict) -> str:
     """Lay the memo out as one flowing line."""
+    for key, value in fields.items():
+        if not value.strip():
+            raise ValueError(f"memo field {key!r} is blank")
+        if value != value.strip():
+            raise ValueError(f"memo field {key!r} has stray whitespace")
     opening = f"{fields['salutation']} {fields['survival']}."
     middle = f" {fields['damage']},"
     ending = f" {fields['punchline']}."
     return opening + middle + ending
+
+
+def word_count(line: str) -> int:
+    """Economy: the memo stays tight, under 40 words."""
+    count = len(line.split())
+    if count > 40:
+        raise ValueError(f"memo is {count} words, over the 40-word budget")
+    return count
 
 
 def within_limit(line: str) -> bool:
@@ -35,9 +48,11 @@ def main() -> None:
     line = compose(REVIEW_FIELDS)
     if not within_limit(line):
         raise SystemExit(f"review invalid at {len(line)} characters")
+    words = word_count(line)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as out:
         out.write(line)
+    print(f"wrote {len(line)}-character, {words}-word memo to /output/entry.txt")
 
 
 if __name__ == "__main__":
